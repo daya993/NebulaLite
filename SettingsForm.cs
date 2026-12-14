@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
@@ -214,7 +215,7 @@ internal sealed class SettingsForm : Form
         };
         var version = new Label
         {
-            Text = "NÉBULA LITE  ·  1.8.8\nChromium · WebView2",
+            Text = "NÉBULA LITE  ·  1.8.9\nChromium · WebView2",
             Dock = DockStyle.Fill, ForeColor = _mutedColor,
             Font = new Font("Segoe UI", 7.6f), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent
         };
@@ -300,6 +301,7 @@ internal sealed class SettingsForm : Form
         _zoom.Minimum = 50; _zoom.Maximum = 200; _zoom.Increment = 5;
         _zoom.Value = Math.Clamp(_settings.Zoom, 50, 200);
         AddCard(general, "Zoom predeterminado", "Tamaño inicial del contenido de las páginas web.", _zoom, "%");
+        AddDefaultBrowserCard(general);
 
         _restore.Text = "Restaurar pestañas al iniciar";
         _restore.Checked = _settings.RestoreSession;
@@ -645,6 +647,69 @@ internal sealed class SettingsForm : Form
         AddControlCard(page, card);
         FitCardToText(card, sub, 82, 58);
         AlignToggle();
+    }
+
+    private void AddDefaultBrowserCard(Panel page)
+    {
+        var card = NewCard(116);
+        var grid = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
+            BackColor = Color.Transparent, Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 56));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+
+        var body = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            BackColor = Color.Transparent, Padding = new Padding(4, 14, 10, 10), Margin = Padding.Empty
+        };
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        body.RowStyles.Add(new RowStyle(SizeType.Absolute, 25));
+        body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var title = new Label
+        {
+            Text = "Navegador predeterminado", Dock = DockStyle.Fill, ForeColor = _textColor,
+            Font = new Font("Segoe UI Semibold", 9.8f), BackColor = Color.Transparent,
+            TextAlign = ContentAlignment.MiddleLeft, Margin = Padding.Empty
+        };
+        var description = new Label
+        {
+            Text = "Nébula se registra para enlaces HTTP/HTTPS y archivos .htm/.html. Abre la configuración y selecciónalo en Aplicaciones predeterminadas.",
+            Dock = DockStyle.Fill, ForeColor = _mutedColor, Font = new Font("Segoe UI", 8.3f),
+            BackColor = Color.Transparent, AutoEllipsis = false, Margin = new Padding(0, 2, 0, 0)
+        };
+        body.Controls.Add(title, 0, 0);
+        body.Controls.Add(description, 0, 1);
+
+        var openSettings = MakeActionButton("Elegir", 118, _raisedBg, _textColor, false);
+        openSettings.Anchor = AnchorStyles.Right;
+        openSettings.Margin = new Padding(0, 0, 14, 0);
+        openSettings.Click += (_, _) =>
+        {
+            var settingsUri = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)
+                ? "ms-settings:defaultapps?registeredAppUser=Nebula%20Lite"
+                : "ms-settings:defaultapps";
+            try
+            {
+                Process.Start(new ProcessStartInfo(settingsUri) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "No se pudo abrir la configuración de aplicaciones predeterminadas de Windows.\n\n" + ex.Message,
+                    "Nébula Lite", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        };
+
+        grid.Controls.Add(MakeChip("◎"), 0, 0);
+        grid.Controls.Add(body, 1, 0);
+        grid.Controls.Add(openSettings, 2, 0);
+        card.Controls.Add(grid);
+        AddControlCard(page, card);
+        FitCardToText(card, description, 116, 58);
     }
 
     private void AddInfoCard(Panel page, string title, string description, string glyph)
