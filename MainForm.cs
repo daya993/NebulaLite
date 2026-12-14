@@ -15,6 +15,7 @@ namespace NebulaLite;
 internal sealed class MainForm : Form
 {
     private const string InternalHome = "nebula://inicio";
+    private readonly string? _startupUrl;
     private static readonly HttpClient GoogleAvatarHttp = new() { Timeout = TimeSpan.FromSeconds(7) };
     private const string GoogleAvatarProbeScript = """
         (() => {
@@ -183,8 +184,9 @@ internal sealed class MainForm : Form
     private FormBorderStyle _previousBorderStyle;
     private FormWindowState _previousWindowState;
 
-    public MainForm()
+    public MainForm(string? startupUrl = null)
     {
+        _startupUrl = startupUrl;
         _appFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NebulaLite");
         _settingsPath = Path.Combine(_appFolder, "settings.json");
         _sessionPath = Path.Combine(_appFolder, "session.json");
@@ -195,7 +197,7 @@ internal sealed class MainForm : Form
         _settings = BrowserSettings.Load(_settingsPath);
         _library = new BrowserLibrary(_appFolder);
 
-        Text = "Nébula Lite 1.8.8";
+        Text = "Nébula Lite 1.8.9";
         FormBorderStyle = FormBorderStyle.None;
         MinimumSize = new Size(820, 560);
         Size = new Size(1360, 860);
@@ -228,7 +230,12 @@ internal sealed class MainForm : Form
         BuildInterface();
         LoadCachedGoogleAvatar();
         ApplyTheme();
-        Shown += async (_, _) => await InitializeBrowserAsync();
+        Shown += async (_, _) =>
+        {
+            await InitializeBrowserAsync();
+            if (_webReady && !string.IsNullOrWhiteSpace(_startupUrl))
+                NavigateTo(_startupUrl);
+        };
     }
 
     private void BuildInterface()
@@ -2048,7 +2055,7 @@ internal sealed class MainForm : Form
         var text = input.Trim();
         if (string.IsNullOrWhiteSpace(text)) return;
         string destination;
-        if (Uri.TryCreate(text, UriKind.Absolute, out var absolute) && (absolute.Scheme == Uri.UriSchemeHttp || absolute.Scheme == Uri.UriSchemeHttps))
+        if (Uri.TryCreate(text, UriKind.Absolute, out var absolute) && (absolute.Scheme == Uri.UriSchemeHttp || absolute.Scheme == Uri.UriSchemeHttps || absolute.Scheme == Uri.UriSchemeFile))
         {
             destination = absolute.ToString();
         }
