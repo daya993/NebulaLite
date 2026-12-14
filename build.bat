@@ -9,7 +9,7 @@ set DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 set DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
 
 echo ======================================
-echo       NEBULA LITE 1.8.8 - BUILD x64
+echo       NEBULA LITE 1.8.9 - BUILD x64
 echo ======================================
 where dotnet >nul 2>nul
 if errorlevel 1 (
@@ -42,6 +42,8 @@ echo 1.8.7: avatar de Google compartido entre la barra del navegador y la pagina
 echo 1.8.7: logs por nivel/categoria, rotacion a 4 MiB, 10 archivos historicos y redaccion de datos sensibles.
 echo 1.8.8: animacion de inicio original de Nebula con brillo, isotipo, wordmark y transicion de entrada.
 echo 1.8.8: animacion opcional desde Configuracion ^> General; puede desactivarse para abrir directamente.
+echo 1.8.9: registro como navegador de Windows para HTTP, HTTPS, HTM y HTML.
+echo 1.8.9: Configuracion ^> General permite abrir Aplicaciones predeterminadas de Windows.
 echo Ajustes: selector de tema con fondo opaco y fallback seguro para animaciones.
 echo Asistente de Chrome: seleccion de categorias habilitada segun datos detectados.
 echo Google Password Manager CSV para contrasenas; no se accede a Chrome Sync privado.
