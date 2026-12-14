@@ -9,7 +9,7 @@ namespace NebulaLite;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) =>
@@ -38,7 +38,9 @@ internal static class Program
         CrashLogger.Info("LOGGING", $"Diagnostic logging enabled. Active log: {CrashLogger.LogPath}; max file size: {CrashLogger.MaxFileBytes / (1024 * 1024)} MiB; retained archives: {CrashLogger.MaxArchivedFiles}.");
 
         ApplicationConfiguration.Initialize();
-        var mainForm = new MainForm();
+        BrowserRegistration.RegisterForCurrentUser();
+        var startupTarget = BrowserRegistration.GetStartupTarget(args);
+        var mainForm = new MainForm(startupTarget);
         var settingsPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NebulaLite", "settings.json");
         var showStartupAnimation = BrowserSettings.Load(settingsPath).ShowStartupAnimation;
