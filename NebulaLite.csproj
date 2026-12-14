@@ -8,7 +8,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>NebulaLite</AssemblyName>
     <RootNamespace>NebulaLite</RootNamespace>
-    <Version>1.8.8</Version>
+    <Version>1.8.9</Version>
     <Authors>Nebula Lite</Authors>
     <Description>Lightweight Chromium browser with custom frameless interface, vertical tabs, WebView2 profile and adaptive overlay sidebar, compact browser chrome and automatic picture-in-picture mini-player with visible playback controls and complete browser UI redesign with unified design surfaces, refined start page, modern library navigation and improved settings shell with a unified library for persistent history, download management, an encrypted password vault, autofill profiles and Chrome local-profile migration for bookmarks, history and autofill, Google Password Manager CSV import/export, alongside a redesigned rounded browser library and lightweight animated browser chrome, optional per-tab live WebView2 retention, animated Nebula startup splash with a user preference, command palette, quick setup menu and richer tab actions.</Description>
   </PropertyGroup>
